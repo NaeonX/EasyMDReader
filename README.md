@@ -82,12 +82,20 @@ If you need to build the project yourself, use the existing PyInstaller spec and
 - `EasyMDReader_x64_installer.iss`: Inno Setup script for the installer build.
 - `version_info.txt`: Windows version metadata.
 - `changelog.md`: release notes.
+- `LICENSE`: MIT license.
 
 - `main.py`：程序入口和界面逻辑。
 - `EasyMDReader_x64.spec`：64 位 PyInstaller 打包配置。
 - `EasyMDReader_x64_installer.iss`：安装包脚本。
 - `version_info.txt`：Windows 版本资源信息。
 - `changelog.md`：版本变更记录。
+- `LICENSE`：MIT 开源许可证。
+
+## License | 开源许可证
+
+This project is licensed under the MIT License.
+
+本项目采用 MIT License 开源。
 
 ## Current Version | 当前版本
 
