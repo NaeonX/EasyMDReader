@@ -23,8 +23,8 @@ EasyMDReader 是一个基于 PyQt5 的轻量级桌面 Markdown 阅读与编辑�
 
 ## 使用方法
 
-- 便携版：下载 `EasyMDReader_x64_portable_v0.2.1.zip`，解压后运行 `EasyMDReader_x64.exe`
-- 安装版：下载 `EasyMDReader_x64_installer_v0.2.1.exe`，运行安装程序并完成安装
+- 便携版：下载 `EasyMDReader_x64_portable_v0.3.1.zip`，解压后运行 `EasyMDReader_x64.exe`
+- 安装版：下载 `EasyMDReader_x64_installer_v0.3.1.exe`，运行安装程序并完成安装
 
 ## 运行环境
 
@@ -54,8 +54,8 @@ python main.py
 ## 输出文件
 
 - `dist/EasyMDReader_x64.exe`
-- `dist/EasyMDReader_x64_portable_v0.2.1.zip`
-- `dist/EasyMDReader_x64_installer_v0.2.1.exe`
+- `dist/EasyMDReader_x64_portable_v0.3.1.zip`
+- `dist/EasyMDReader_x64_installer_v0.3.1.exe`
 
 ## 项目结构
 
@@ -72,4 +72,4 @@ python main.py
 
 ## 当前版本
 
-`v0.2.1`
+`v0.3.1`
