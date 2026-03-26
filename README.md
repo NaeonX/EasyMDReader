@@ -11,12 +11,18 @@ EasyMDReader 是一个基于 PyQt5 的轻量级桌面 Markdown 阅读与编辑�
 - Table of contents generation and section jumping in read mode.
 - Bilingual UI support: English and Simplified Chinese.
 - Visible splash screen during startup for better cold-start feedback.
+- File menu with open, save, and close actions.
+- Window title shows app name, file name, and current mode.
+- Mode switch button is placed on the top-right side of the menu bar.
 
 - 支持实时 Markdown 预览与代码高亮。
 - 提供编辑模式和阅读模式，可快速切换。
 - 阅读模式支持目录生成与章节跳转。
 - 支持中英文界面切换。
 - 启动时提供可见加载界面，改善冷启动体验。
+- 新增文件菜单，包含打开、保存和关闭程序。
+- 标题栏显示程序名、文件名和当前模式。
+- 模式切换按钮位于菜单栏右上角。
 
 ## Requirements | 运行环境
 
@@ -54,7 +60,7 @@ Create the portable package:
 生成便携包：
 
 ```powershell
-Compress-Archive -Path dist\EasyMDReader_x64\* -DestinationPath dist\EasyMDReader_x64_portable_v0.1.2.zip -Force
+Compress-Archive -Path dist\EasyMDReader_x64\* -DestinationPath dist\EasyMDReader_x64_portable_v0.2.0.zip -Force
 ```
 
 Create the installer with Inno Setup:
@@ -68,8 +74,8 @@ iscc EasyMDReader_x64_installer.iss
 ## Output Files | 输出文件
 
 - `dist/EasyMDReader_x64.exe`
-- `dist/EasyMDReader_x64_portable_v0.1.2.zip`
-- `dist/EasyMDReader_x64_installer_v0.1.2.exe`
+- `dist/EasyMDReader_x64_portable_v0.2.0.zip`
+- `dist/EasyMDReader_x64_installer_v0.2.0.exe`
 
 ## Project Structure | 项目结构
 
@@ -87,4 +93,4 @@ iscc EasyMDReader_x64_installer.iss
 
 ## Current Version | 当前版本
 
-`v0.1.2`
+`v0.2.0`

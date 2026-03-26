@@ -7,19 +7,24 @@ if os.name == 'nt':
     ctypes.windll.kernel32.SetConsoleTitleW('EasyMDReader')
     ctypes.windll.user32.ShowWindow(ctypes.windll.kernel32.GetConsoleWindow(), 0)
 
-from PyQt5.QtWidgets import QApplication, QMainWindow, QTextEdit, QSplitter, QAction, QActionGroup, QFileDialog, QToolBar, QPushButton, QVBoxLayout, QWidget, QListWidget, QListWidgetItem, QStackedWidget, QTextBrowser
+from PyQt5.QtWidgets import QApplication, QMainWindow, QTextEdit, QSplitter, QAction, QActionGroup, QFileDialog, QPushButton, QVBoxLayout, QWidget, QListWidget, QListWidgetItem, QStackedWidget, QTextBrowser
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 
-APP_VERSION = 'v0.1.2'
+APP_VERSION = 'v0.2.0'
 
 UI_TEXT = {
     'en': {
         'window_title': 'EasyMDReader',
+        'file': 'File',
         'open': 'Open',
         'save': 'Save',
+        'close_app': 'Close Program',
         'switch_to_read': 'Switch to Read Mode',
         'switch_to_edit': 'Switch to Edit Mode',
+        'mode_edit': 'Edit Mode',
+        'mode_read': 'Read Mode',
+        'untitled': 'Untitled',
         'about': 'About',
         'version': f'Version: {APP_VERSION}',
         'language': 'Language',
@@ -46,10 +51,15 @@ UI_TEXT = {
     },
     'zh_CN': {
         'window_title': 'EasyMDReader',
+        'file': '文件',
         'open': '打开',
         'save': '保存',
+        'close_app': '关闭程序',
         'switch_to_read': '切换到阅读模式',
         'switch_to_edit': '切换到编辑模式',
+        'mode_edit': '编辑模式',
+        'mode_read': '阅读模式',
+        'untitled': '未命名',
         'about': '关于',
         'version': f'版本：{APP_VERSION}',
         'language': '语言切换',
@@ -80,6 +90,7 @@ class MarkdownReader(QMainWindow):
     def __init__(self):
         super().__init__()
         self.current_language = 'zh_CN'
+        self.current_file_path = None
         self.is_edit_mode = True
         self.preview_delay_ms = 200
         self.markdown_module = None
@@ -88,7 +99,9 @@ class MarkdownReader(QMainWindow):
         self.renderer_ready = False
         self.open_action = None
         self.save_action = None
+        self.close_action = None
         self.mode_button = None
+        self.file_menu = None
         self.about_menu = None
         self.version_action = None
         self.language_menu = None
@@ -119,9 +132,7 @@ class MarkdownReader(QMainWindow):
         # Create layouts for different modes
         self.create_edit_mode_layout()
         self.create_read_mode_layout()
-        
-        # Create toolbar
-        self.create_toolbar()
+
         self.create_menus()
         
         # Connect editor text change to preview update
@@ -179,26 +190,23 @@ class MarkdownReader(QMainWindow):
         # Connect TOC item click to jump to section
         self.toc.itemClicked.connect(self.jump_to_section)
     
-    def create_toolbar(self):
-        toolbar = QToolBar()
-        self.addToolBar(toolbar)
-        
-        # Open file action
+    def create_menus(self):
+        self.file_menu = self.menuBar().addMenu(self.text('file'))
+
         self.open_action = QAction(self.text('open'), self)
         self.open_action.triggered.connect(self.open_file)
-        toolbar.addAction(self.open_action)
-        
-        # Save file action
+        self.file_menu.addAction(self.open_action)
+
         self.save_action = QAction(self.text('save'), self)
         self.save_action.triggered.connect(self.save_file)
-        toolbar.addAction(self.save_action)
-        
-        # Mode switch button
-        self.mode_button = QPushButton(self.text('switch_to_read'))
-        self.mode_button.clicked.connect(self.toggle_mode)
-        toolbar.addWidget(self.mode_button)
+        self.file_menu.addAction(self.save_action)
 
-    def create_menus(self):
+        self.file_menu.addSeparator()
+
+        self.close_action = QAction(self.text('close_app'), self)
+        self.close_action.triggered.connect(self.close)
+        self.file_menu.addAction(self.close_action)
+
         self.about_menu = self.menuBar().addMenu(self.text('about'))
 
         self.version_action = QAction(self.text('version'), self)
@@ -219,14 +227,22 @@ class MarkdownReader(QMainWindow):
         self.language_action_group.addAction(self.language_zh_action)
         self.language_menu.addAction(self.language_zh_action)
 
+        self.mode_button = QPushButton(self.text('switch_to_read'))
+        self.mode_button.clicked.connect(self.toggle_mode)
+        self.mode_button.setFlat(True)
+        self.menuBar().setCornerWidget(self.mode_button, Qt.TopRightCorner)
+
     def apply_language(self):
-        self.setWindowTitle(self.text('window_title'))
         self.default_text = self.text('default_text')
 
+        if self.file_menu:
+            self.file_menu.setTitle(self.text('file'))
         if self.open_action:
             self.open_action.setText(self.text('open'))
         if self.save_action:
             self.save_action.setText(self.text('save'))
+        if self.close_action:
+            self.close_action.setText(self.text('close_app'))
         if self.about_menu:
             self.about_menu.setTitle(self.text('about'))
         if self.version_action:
@@ -253,6 +269,8 @@ class MarkdownReader(QMainWindow):
             self.edit_preview.setHtml(loading_preview)
             self.read_preview.setHtml(loading_preview)
 
+        self.update_window_title()
+
     def set_language(self, language_code):
         if language_code == self.current_language:
             return
@@ -263,6 +281,14 @@ class MarkdownReader(QMainWindow):
 
     def build_status_html(self, message):
         return f'<html><body><p>{message}</p></body></html>'
+
+    def update_window_title(self):
+        file_name = (
+            os.path.basename(self.current_file_path)
+            if self.current_file_path else self.text('untitled')
+        )
+        mode_text = self.text('mode_edit') if self.is_edit_mode else self.text('mode_read')
+        self.setWindowTitle(f"{self.text('window_title')}-{file_name}[{mode_text}]")
     
     def update_preview(self):
         if not self.renderer_ready:
@@ -295,12 +321,14 @@ class MarkdownReader(QMainWindow):
         self.is_edit_mode = True
         self.mode_button.setText(self.text('switch_to_read'))
         self.mode_stack.setCurrentWidget(self.edit_page)
+        self.update_window_title()
     
     def switch_to_read_mode(self):
         self.is_edit_mode = False
         self.mode_button.setText(self.text('switch_to_edit'))
         self.update_preview()
         self.mode_stack.setCurrentWidget(self.read_page)
+        self.update_window_title()
     
     def update_toc(self):
         self.toc.clear()
@@ -379,18 +407,22 @@ class MarkdownReader(QMainWindow):
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
                 self.editor.setPlainText(content)
+            self.current_file_path = file_path
+            self.update_window_title()
     
     def save_file(self):
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             self.text('save_dialog_title'),
-            '',
+            self.current_file_path or '',
             self.text('markdown_filter'),
         )
         if file_path:
             content = self.editor.toPlainText()
             with open(file_path, 'w', encoding='utf-8') as f:
                 f.write(content)
+            self.current_file_path = file_path
+            self.update_window_title()
 
 
 def create_startup_splash(language_code):
