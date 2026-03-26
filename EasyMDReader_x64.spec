@@ -2,6 +2,7 @@
 from PyInstaller.utils.hooks import collect_data_files
 
 icon_path = 'assets/app.ico'
+splash_path = 'assets/splash.png'
 version_path = 'version_info.txt'
 
 datas = [('assets/app.ico', 'assets')]
@@ -55,12 +56,22 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 
+splash = Splash(
+    splash_path,
+    binaries=a.binaries,
+    datas=a.datas,
+    text_pos=(48, 210),
+    text_size=11,
+    text_color='white',
+    always_on_top=True,
+)
+
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
+    splash,
     [],
+    exclude_binaries=True,
     name='EasyMDReader_x64',
     debug=False,
     bootloader_ignore_signals=False,
@@ -82,6 +93,7 @@ coll = COLLECT(
     exe,
     a.binaries,
     a.datas,
+    splash.binaries,
     strip=False,
     upx=True,
     upx_exclude=[],

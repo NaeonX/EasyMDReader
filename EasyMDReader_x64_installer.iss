@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8B1BDF34-0D8F-4D4F-9A95-5D5EC6D1C6A7}
 AppName=EasyMDReader
-AppVersion=0.2.0
+AppVersion=0.2.1
 AppPublisher=EasyMDReader
 AppPublisherURL=https://github.com/
 AppSupportURL=https://github.com/
@@ -18,7 +18,7 @@ WizardStyle=modern
 SetupIconFile=assets\app.ico
 UninstallDisplayIcon={app}\EasyMDReader_x64.exe
 OutputDir=dist
-OutputBaseFilename=EasyMDReader_x64_installer_v0.2.0
+OutputBaseFilename=EasyMDReader_x64_installer_v0.2.1
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

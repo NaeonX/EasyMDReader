@@ -9,9 +9,14 @@ if os.name == 'nt':
 
 from PyQt5.QtWidgets import QApplication, QMainWindow, QTextEdit, QSplitter, QAction, QActionGroup, QFileDialog, QPushButton, QVBoxLayout, QWidget, QListWidget, QListWidgetItem, QStackedWidget, QTextBrowser
 from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
+from PyQt5.QtGui import QIcon
 
-APP_VERSION = 'v0.2.0'
+try:
+    import pyi_splash
+except ImportError:
+    pyi_splash = None
+
+APP_VERSION = 'v0.2.1'
 
 UI_TEXT = {
     'en': {
@@ -423,54 +428,18 @@ class MarkdownReader(QMainWindow):
                 f.write(content)
             self.current_file_path = file_path
             self.update_window_title()
-
-
-def create_startup_splash(language_code):
-    pixmap = QPixmap(520, 280)
-    pixmap.fill(QColor('#f4f1ea'))
-
-    painter = QPainter(pixmap)
-    painter.fillRect(0, 0, 520, 280, QColor('#f4f1ea'))
-    painter.fillRect(24, 24, 472, 232, QColor('#1f2a44'))
-    painter.setPen(QColor('#f4f1ea'))
-
-    title_font = QFont('Segoe UI', 22)
-    title_font.setBold(True)
-    painter.setFont(title_font)
-    painter.drawText(48, 112, 'EasyMDReader')
-
-    subtitle_font = QFont('Segoe UI', 10)
-    painter.setFont(subtitle_font)
-    painter.drawText(48, 152, UI_TEXT[language_code]['splash_subtitle'])
-    painter.end()
-
-    return pixmap
-
 if __name__ == '__main__':
+    if pyi_splash and pyi_splash.is_alive():
+        pyi_splash.update_text("Loading EasyMDReader...")
+
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(os.path.join(os.path.dirname(__file__), 'assets', 'app.ico')))
-    splash = app.splashScreen() if hasattr(app, 'splashScreen') else None
-    startup_language = 'zh_CN'
-    splash_pixmap = create_startup_splash(startup_language)
-    from PyQt5.QtWidgets import QSplashScreen
-    splash = QSplashScreen(splash_pixmap)
-    splash.setWindowFlag(Qt.WindowStaysOnTopHint, True)
-    splash.showMessage(
-        UI_TEXT[startup_language]['splash_starting'],
-        Qt.AlignBottom | Qt.AlignHCenter,
-        QColor('#f4f1ea'),
-    )
-    splash.show()
-    app.processEvents()
 
     window = MarkdownReader()
     window.setWindowIcon(app.windowIcon())
-    splash.showMessage(
-        UI_TEXT[startup_language]['splash_loading_ui'],
-        Qt.AlignBottom | Qt.AlignHCenter,
-        QColor('#f4f1ea'),
-    )
-    app.processEvents()
     window.show()
-    splash.finish(window)
+
+    if pyi_splash and pyi_splash.is_alive():
+        pyi_splash.close()
+
     sys.exit(app.exec_())

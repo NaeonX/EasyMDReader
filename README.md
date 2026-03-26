@@ -24,6 +24,24 @@ EasyMDReader 是一个基于 PyQt5 的轻量级桌面 Markdown 阅读与编辑�
 - 标题栏显示程序名、文件名和当前模式。
 - 模式切换按钮位于菜单栏右上角。
 
+## Download | 下载方式
+
+- Download the latest release from the repository release page.
+- Choose the portable package if you want to unzip and run directly.
+- Choose the installer package if you want a standard Windows installation.
+
+- 请从仓库的 Release 页面下载最新版本。
+- 如果你希望解压后直接使用，请下载便携版压缩包。
+- 如果你希望标准安装到 Windows，请下载安装包。
+
+## Usage | 使用方法
+
+- Portable version: download `EasyMDReader_x64_portable_v0.2.1.zip`, extract it, then run `EasyMDReader_x64.exe`.
+- Installer version: download `EasyMDReader_x64_installer_v0.2.1.exe`, run the installer, and complete the setup.
+
+- 便携版：下载 `EasyMDReader_x64_portable_v0.2.1.zip`，解压后运行 `EasyMDReader_x64.exe`。
+- 安装版：下载 `EasyMDReader_x64_installer_v0.2.1.exe`，运行安装程序并完成安装。
+
 ## Requirements | 运行环境
 
 - Windows
@@ -47,35 +65,15 @@ python main.py
 
 ## Build | 打包
 
-Build the 64-bit application:
+If you need to build the project yourself, use the existing PyInstaller spec and Inno Setup script.
 
-构建 64 位程序：
-
-```powershell
-pyinstaller --clean -y EasyMDReader_x64.spec
-```
-
-Create the portable package:
-
-生成便携包：
-
-```powershell
-Compress-Archive -Path dist\EasyMDReader_x64\* -DestinationPath dist\EasyMDReader_x64_portable_v0.2.0.zip -Force
-```
-
-Create the installer with Inno Setup:
-
-使用 Inno Setup 生成安装包：
-
-```powershell
-iscc EasyMDReader_x64_installer.iss
-```
+如果你需要自行构建项目，可以使用仓库内已有的 PyInstaller 配置和 Inno Setup 安装脚本。
 
 ## Output Files | 输出文件
 
 - `dist/EasyMDReader_x64.exe`
-- `dist/EasyMDReader_x64_portable_v0.2.0.zip`
-- `dist/EasyMDReader_x64_installer_v0.2.0.exe`
+- `dist/EasyMDReader_x64_portable_v0.2.1.zip`
+- `dist/EasyMDReader_x64_installer_v0.2.1.exe`
 
 ## Project Structure | 项目结构
 
@@ -93,4 +91,4 @@ iscc EasyMDReader_x64_installer.iss
 
 ## Current Version | 当前版本
 
-`v0.2.0`
+`v0.2.1`
