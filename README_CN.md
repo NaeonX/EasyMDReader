@@ -8,12 +8,14 @@ EasyMDReader 是一个基于 PyQt5 的轻量级桌面 Markdown 阅读与编辑�
 
 - 支持实时 Markdown 预览与代码高亮
 - 提供编辑模式和阅读模式，可快速切换
-- 阅读模式支持目录生成与章节跳转
+- 阅读模式支持目录生成与章节跳转（侧边栏可折叠隐藏）
 - 支持中英文界面切换
-- 启动时提供可见加载界面，改善冷启动体验
+- 仿 Notion 风格 UI 设计，大圆角与温暖色调
+- 代码块支持行号显示、语言标签识别、一键复制
+- 支持 Markdown 表格渲染
+- 支持从 Windows 资源管理器直接双击 .md 文件打开
 - 新增文件菜单，包含打开、保存和关闭程序
 - 标题栏显示程序名、文件名和当前模式
-- 模式切换按钮位于菜单栏右上角
 
 ## 下载方式
 
@@ -23,8 +25,8 @@ EasyMDReader 是一个基于 PyQt5 的轻量级桌面 Markdown 阅读与编辑�
 
 ## 使用方法
 
-- 便携版：下载 `EasyMDReader_x64_portable_v0.3.1.zip`，解压后运行 `EasyMDReader_x64.exe`
-- 安装版：下载 `EasyMDReader_x64_installer_v0.3.1.exe`，运行安装程序并完成安装
+- 便携版：下载 `EasyMDReader_v0.4.0_AMDx64_portable.zip`，解压后运行 `EasyMDReader_x64.exe`
+- 安装版：下载 `EasyMDReader_v0.4.0_AMDx64_installer.exe`，运行安装程序并完成安装
 
 ## 运行环境
 
@@ -54,12 +56,16 @@ python main.py
 ## 输出文件
 
 - `dist/EasyMDReader_x64.exe`
-- `dist/EasyMDReader_x64_portable_v0.3.1.zip`
-- `dist/EasyMDReader_x64_installer_v0.3.1.exe`
+- `dist/EasyMDReader_v0.4.0_AMDx64_portable.zip`
+- `dist/EasyMDReader_v0.4.0_AMDx64_installer.exe`
 
 ## 项目结构
 
-- `main.py`：程序入口和界面逻辑
+- `main.py`：程序入口
+- `config/settings.py`：版本号与多语言文本
+- `ui/`：界面组件（主窗口、编辑模式、阅读模式、菜单栏）
+- `md_engine/`：Markdown 渲染引擎
+- `file/`：文件操作
 - `EasyMDReader_x64.spec`：64 位 PyInstaller 打包配置
 - `EasyMDReader_x64_installer.iss`：安装包脚本
 - `version_info.txt`：Windows 版本资源信息
@@ -72,4 +78,4 @@ python main.py
 
 ## 当前版本
 
-`v0.3.1`
+`v0.4.0`

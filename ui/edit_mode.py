@@ -1,6 +1,42 @@
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QSplitter, QTextEdit, QTextBrowser, QFrame
 from PyQt5.QtCore import Qt, QTimer
 
+# Shared scrollbar style for all widgets
+SCROLLBAR_STYLE = '''
+    QScrollBar:vertical {
+        background: transparent;
+        width: 8px;
+        margin: 4px 0;
+    }
+    QScrollBar::handle:vertical {
+        background: #d3d1cb;
+        border-radius: 4px;
+        min-height: 30px;
+    }
+    QScrollBar::handle:vertical:hover {
+        background: #b4b2ad;
+    }
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+        height: 0;
+    }
+    QScrollBar:horizontal {
+        background: transparent;
+        height: 8px;
+        margin: 0 4px;
+    }
+    QScrollBar::handle:horizontal {
+        background: #d3d1cb;
+        border-radius: 4px;
+        min-width: 30px;
+    }
+    QScrollBar::handle:horizontal:hover {
+        background: #b4b2ad;
+    }
+    QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+        width: 0;
+    }
+'''
+
 class EditModeWidget(QWidget):
     def __init__(self, main_window):
         super().__init__()
@@ -15,15 +51,11 @@ class EditModeWidget(QWidget):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(0)
 
-        # Notion-style warm background
         self.setStyleSheet('background-color: #f7f6f3;')
 
-        # Create splitter
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.setStyleSheet('''
-            QSplitter {
-                background-color: #f7f6f3;
-            }
+            QSplitter { background-color: #f7f6f3; }
             QSplitter::handle {
                 background-color: #e8e5e0;
                 width: 1px;
@@ -31,7 +63,7 @@ class EditModeWidget(QWidget):
             }
         ''')
 
-        # Editor container with rounded corners
+        # Editor container
         self.editor_container = QFrame()
         self.editor_container.setStyleSheet('''
             QFrame {
@@ -43,13 +75,12 @@ class EditModeWidget(QWidget):
         editor_layout = QVBoxLayout(self.editor_container)
         editor_layout.setContentsMargins(4, 4, 4, 4)
 
-        # Create editor
         self.editor = QTextEdit()
         self.editor.setStyleSheet('''
             QTextEdit {
-                font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+                font-family: 'Cascadia Code', 'Consolas', 'Monaco', 'Courier New', monospace;
                 font-size: 14px;
-                line-height: 1.6;
+                line-height: 1.7;
                 padding: 20px;
                 background-color: #ffffff;
                 border: none;
@@ -57,27 +88,11 @@ class EditModeWidget(QWidget):
                 color: #37352f;
                 selection-background-color: #2eaadc40;
             }
-            QScrollBar:vertical {
-                background: transparent;
-                width: 8px;
-                margin: 4px 0;
-            }
-            QScrollBar::handle:vertical {
-                background: #d3d1cb;
-                border-radius: 4px;
-                min-height: 30px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: #b4b2ad;
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                height: 0;
-            }
-        ''')
+        ''' + SCROLLBAR_STYLE)
         self.editor.textChanged.connect(self.schedule_preview_update)
         editor_layout.addWidget(self.editor)
 
-        # Preview container with rounded corners
+        # Preview container
         self.preview_container = QFrame()
         self.preview_container.setStyleSheet('''
             QFrame {
@@ -90,7 +105,6 @@ class EditModeWidget(QWidget):
         preview_layout = QVBoxLayout(self.preview_container)
         preview_layout.setContentsMargins(4, 4, 4, 4)
 
-        # Create preview
         self.preview = QTextBrowser()
         self.preview.setOpenExternalLinks(True)
         self.preview.setStyleSheet('''
@@ -100,26 +114,9 @@ class EditModeWidget(QWidget):
                 border-radius: 10px;
                 padding: 20px;
             }
-            QScrollBar:vertical {
-                background: transparent;
-                width: 8px;
-                margin: 4px 0;
-            }
-            QScrollBar::handle:vertical {
-                background: #d3d1cb;
-                border-radius: 4px;
-                min-height: 30px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: #b4b2ad;
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                height: 0;
-            }
-        ''')
+        ''' + SCROLLBAR_STYLE)
         preview_layout.addWidget(self.preview)
 
-        # Add containers to splitter
         self.splitter.addWidget(self.editor_container)
         self.splitter.addWidget(self.preview_container)
         self.splitter.setSizes([500, 500])
@@ -139,5 +136,4 @@ class EditModeWidget(QWidget):
         self.preview_timer.start(self.main_window.preview_delay_ms)
 
     def apply_language(self):
-        # No language-specific UI elements in edit mode
         pass

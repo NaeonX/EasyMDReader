@@ -1,7 +1,8 @@
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter,
                              QListWidget, QListWidgetItem, QTextBrowser,
-                             QPushButton, QFrame, QLabel)
-from PyQt5.QtCore import Qt
+                             QPushButton, QFrame, QLabel, QApplication)
+from PyQt5.QtCore import Qt, QUrl
+from ui.edit_mode import SCROLLBAR_STYLE
 
 class ReadModeWidget(QWidget):
     def __init__(self, main_window):
@@ -16,22 +17,15 @@ class ReadModeWidget(QWidget):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(0)
 
-        # Notion-style warm background
         self.setStyleSheet('background-color: #f7f6f3;')
 
-        # Create splitter
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.setStyleSheet('''
-            QSplitter {
-                background-color: #f7f6f3;
-            }
-            QSplitter::handle {
-                background-color: transparent;
-                width: 1px;
-            }
+            QSplitter { background-color: #f7f6f3; }
+            QSplitter::handle { background-color: transparent; width: 1px; }
         ''')
 
-        # TOC sidebar container with rounded corners
+        # TOC sidebar
         self.toc_container = QFrame()
         self.toc_container.setStyleSheet('''
             QFrame {
@@ -45,7 +39,6 @@ class ReadModeWidget(QWidget):
         toc_container_layout.setContentsMargins(8, 8, 8, 8)
         toc_container_layout.setSpacing(4)
 
-        # TOC header with toggle button
         toc_header_widget = QWidget()
         toc_header_widget.setStyleSheet('background: transparent; border: none;')
         toc_header_layout = QHBoxLayout(toc_header_widget)
@@ -54,104 +47,58 @@ class ReadModeWidget(QWidget):
         self.toc_title_label = QLabel("Contents")
         self.toc_title_label.setStyleSheet('''
             QLabel {
-                font-size: 12px;
-                font-weight: 600;
-                color: #9b9a97;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                border: none;
-                background: transparent;
+                font-size: 12px; font-weight: 600; color: #9b9a97;
+                text-transform: uppercase; letter-spacing: 1px;
+                border: none; background: transparent;
             }
         ''')
         toc_header_layout.addWidget(self.toc_title_label)
         toc_header_layout.addStretch()
 
-        # Toggle button (collapse/expand)
         self.toc_toggle_btn = QPushButton("◀")
         self.toc_toggle_btn.setFixedSize(28, 28)
         self.toc_toggle_btn.setStyleSheet('''
             QPushButton {
-                background-color: transparent;
-                border: none;
-                border-radius: 6px;
-                font-size: 11px;
-                color: #9b9a97;
+                background-color: transparent; border: none;
+                border-radius: 6px; font-size: 11px; color: #9b9a97;
             }
-            QPushButton:hover {
-                background-color: #f1f0ed;
-                color: #37352f;
-            }
+            QPushButton:hover { background-color: #f1f0ed; color: #37352f; }
         ''')
         self.toc_toggle_btn.clicked.connect(self.toggle_toc)
         toc_header_layout.addWidget(self.toc_toggle_btn)
 
         toc_container_layout.addWidget(toc_header_widget)
 
-        # TOC list - Notion style
         self.toc = QListWidget()
         self.toc.setStyleSheet('''
             QListWidget {
-                background-color: transparent;
-                border: none;
-                padding: 0;
-                outline: none;
+                background-color: transparent; border: none;
+                padding: 0; outline: none;
             }
             QListWidget::item {
-                padding: 5px 10px;
-                border: none;
-                border-radius: 6px;
-                margin: 1px 4px;
-                color: #37352f;
-                font-size: 13px;
+                padding: 5px 10px; border: none; border-radius: 6px;
+                margin: 1px 4px; color: #37352f; font-size: 13px;
             }
-            QListWidget::item:hover {
-                background-color: #f1f0ed;
-            }
-            QListWidget::item:selected {
-                background-color: #2eaadc20;
-                color: #2eaadc;
-            }
-            QScrollBar:vertical {
-                background: transparent;
-                width: 6px;
-                margin: 4px 0;
-            }
-            QScrollBar::handle:vertical {
-                background: #d3d1cb;
-                border-radius: 3px;
-                min-height: 30px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: #b4b2ad;
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                height: 0;
-            }
-        ''')
+            QListWidget::item:hover { background-color: #f1f0ed; }
+            QListWidget::item:selected { background-color: #2eaadc20; color: #2eaadc; }
+        ''' + SCROLLBAR_STYLE)
         self.toc.itemClicked.connect(self.jump_to_section)
         toc_container_layout.addWidget(self.toc)
 
-        # Collapsed TOC button (shown when sidebar is hidden)
+        # Collapsed TOC button
         self.toc_expand_btn = QPushButton("▶")
         self.toc_expand_btn.setFixedWidth(32)
         self.toc_expand_btn.setStyleSheet('''
             QPushButton {
-                background-color: #ffffff;
-                border: 1px solid #e8e5e0;
-                border-radius: 8px;
-                font-size: 11px;
-                color: #9b9a97;
-                padding: 8px 0;
+                background-color: #ffffff; border: 1px solid #e8e5e0;
+                border-radius: 8px; font-size: 11px; color: #9b9a97; padding: 8px 0;
             }
-            QPushButton:hover {
-                background-color: #f1f0ed;
-                color: #37352f;
-            }
+            QPushButton:hover { background-color: #f1f0ed; color: #37352f; }
         ''')
         self.toc_expand_btn.clicked.connect(self.toggle_toc)
         self.toc_expand_btn.hide()
 
-        # Preview container with rounded corners
+        # Preview container
         self.preview_container = QFrame()
         self.preview_container.setStyleSheet('''
             QFrame {
@@ -163,41 +110,21 @@ class ReadModeWidget(QWidget):
         preview_container_layout = QVBoxLayout(self.preview_container)
         preview_container_layout.setContentsMargins(4, 4, 4, 4)
 
-        # Create preview
         self.preview = QTextBrowser()
-        self.preview.setOpenExternalLinks(True)
+        self.preview.setOpenExternalLinks(False)
+        self.preview.anchorClicked.connect(self._handle_link)
         self.preview.setStyleSheet('''
             QTextBrowser {
-                background-color: #ffffff;
-                border: none;
-                border-radius: 10px;
-                padding: 40px;
+                background-color: #ffffff; border: none;
+                border-radius: 10px; padding: 40px;
             }
-            QScrollBar:vertical {
-                background: transparent;
-                width: 8px;
-                margin: 4px 0;
-            }
-            QScrollBar::handle:vertical {
-                background: #d3d1cb;
-                border-radius: 4px;
-                min-height: 30px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: #b4b2ad;
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                height: 0;
-            }
-        ''')
+        ''' + SCROLLBAR_STYLE)
         preview_container_layout.addWidget(self.preview)
 
-        # Add widgets to splitter
         self.splitter.addWidget(self.toc_container)
         self.splitter.addWidget(self.preview_container)
         self.splitter.setSizes([220, 780])
 
-        # Main horizontal layout to hold expand button + splitter
         content_layout = QHBoxLayout()
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(4)
@@ -205,6 +132,20 @@ class ReadModeWidget(QWidget):
         content_layout.addWidget(self.splitter)
 
         layout.addLayout(content_layout)
+
+    def _handle_link(self, url):
+        """Handle link clicks — copy:// for code copy, external links open in browser."""
+        url_str = url.toString()
+        if url_str.startswith('copy://'):
+            block_id = url_str.replace('copy://', '')
+            renderer = self.main_window.get_markdown_renderer()
+            code_text = renderer.get_code_block(block_id)
+            if code_text:
+                clipboard = QApplication.clipboard()
+                clipboard.setText(code_text)
+        elif url_str.startswith('http://') or url_str.startswith('https://'):
+            import webbrowser
+            webbrowser.open(url_str)
 
     def set_preview_html(self, html):
         self.preview.setHtml(html)
@@ -241,11 +182,8 @@ class ReadModeWidget(QWidget):
             self.splitter.setSizes([0, 1000])
 
     def apply_language(self):
-        # Update TOC title based on language
         if self.main_window.current_language == 'zh_CN':
             self.toc_title_label.setText("目录")
         else:
             self.toc_title_label.setText("CONTENTS")
-
-        # Update TOC content
         self.update_toc()

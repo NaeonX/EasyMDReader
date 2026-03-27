@@ -1,4 +1,4 @@
-APP_VERSION = 'v0.3.3'
+APP_VERSION = 'v0.4.0'
 
 UI_TEXT = {
     'en': {

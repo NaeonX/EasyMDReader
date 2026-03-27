@@ -8,12 +8,14 @@ EasyMDReader is a lightweight desktop Markdown reader and editor built with PyQt
 
 - Real-time Markdown preview with syntax highlighting
 - Edit mode and read mode with quick switching
-- Table of contents generation and section jumping in read mode
+- Table of contents generation and section jumping in read mode (collapsible sidebar)
 - Bilingual UI support: English and Simplified Chinese
-- Visible splash screen during startup for better cold-start feedback
+- Notion-inspired UI design with rounded corners and warm color palette
+- Code blocks with line numbers, language labels, and one-click copy
+- Markdown table rendering support
+- Open .md files directly from Windows Explorer via file association
 - File menu with open, save, and close actions
 - Window title shows app name, file name, and current mode
-- Mode switch button is placed on the top-right side of the menu bar
 
 ## Download
 
@@ -23,8 +25,8 @@ EasyMDReader is a lightweight desktop Markdown reader and editor built with PyQt
 
 ## Usage
 
-- Portable version: download `EasyMDReader_x64_portable_v0.3.1.zip`, extract it, then run `EasyMDReader_x64.exe`
-- Installer version: download `EasyMDReader_x64_installer_v0.3.1.exe`, run the installer, and complete the setup
+- Portable version: download `EasyMDReader_v0.4.0_AMDx64_portable.zip`, extract it, then run `EasyMDReader_x64.exe`
+- Installer version: download `EasyMDReader_v0.4.0_AMDx64_installer.exe`, run the installer, and complete the setup
 
 ## Requirements
 
@@ -54,12 +56,16 @@ If you need to build the project yourself, use the existing PyInstaller spec and
 ## Output Files
 
 - `dist/EasyMDReader_x64.exe`
-- `dist/EasyMDReader_x64_portable_v0.3.1.zip`
-- `dist/EasyMDReader_x64_installer_v0.3.1.exe`
+- `dist/EasyMDReader_v0.4.0_AMDx64_portable.zip`
+- `dist/EasyMDReader_v0.4.0_AMDx64_installer.exe`
 
 ## Project Structure
 
 - `main.py`: application entrypoint and UI logic
+- `config/settings.py`: version and i18n strings
+- `ui/`: UI components (main window, edit mode, read mode, menu)
+- `md_engine/`: Markdown rendering engine
+- `file/`: file operations
 - `EasyMDReader_x64.spec`: PyInstaller spec for the 64-bit build
 - `EasyMDReader_x64_installer.iss`: Inno Setup script for the installer build
 - `version_info.txt`: Windows version metadata
@@ -72,4 +78,4 @@ This project is licensed under the MIT License.
 
 ## Current Version
 
-`v0.3.1`
+`v0.4.0`
