@@ -6,7 +6,7 @@ from .edit_mode import EditModeWidget
 from .read_mode import ReadModeWidget
 from .menu import MenuBar
 from config.settings import UI_TEXT
-from markdown.renderer import MarkdownRenderer
+from md_engine.renderer import MarkdownRenderer
 from file.operations import FileOperations
 
 class MainWindow(QMainWindow):
@@ -26,10 +26,18 @@ class MainWindow(QMainWindow):
     
     def init_ui(self):
         self.setWindowTitle(self.text('window_title'))
-        self.setGeometry(100, 100, 1000, 800)
-        
+        self.setGeometry(100, 100, 1100, 800)
+
+        # Notion-style window background
+        self.setStyleSheet('''
+            QMainWindow {
+                background-color: #f7f6f3;
+            }
+        ''')
+
         # Create central widget
         self.central_widget = QWidget()
+        self.central_widget.setStyleSheet('background-color: #f7f6f3;')
         self.setCentralWidget(self.central_widget)
         self.central_layout = QVBoxLayout(self.central_widget)
         self.central_layout.setContentsMargins(0, 0, 0, 0)

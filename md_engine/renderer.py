@@ -10,15 +10,12 @@ class MarkdownRenderer:
         self.render_cache = {}
         self.toc_entries = []
         self.ensure_markdown_engine()
-    
+
     def ensure_markdown_engine(self):
         if self.markdown_module and self.html_formatter_class:
             return
 
         try:
-            import markdown as markdown_module
-            from pygments.formatters import HtmlFormatter
-
             self.markdown_module = markdown_module
             self.html_formatter_class = HtmlFormatter
             self.markdown_css = HtmlFormatter().get_style_defs('.codehilite')
@@ -57,24 +54,68 @@ class MarkdownRenderer:
 <head>
     <meta charset="utf-8">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 20px; line-height: 1.6; color: #333; }
-        h1, h2, h3, h4, h5, h6 { color: #111; margin-top: 1.5em; margin-bottom: 0.75em; font-weight: 600; }
-        h1 { font-size: 2em; }
-        h2 { font-size: 1.5em; }
-        h3 { font-size: 1.25em; }
-        p { margin-bottom: 1em; }
-        ul, ol { margin-bottom: 1em; padding-left: 2em; }
-        li { margin-bottom: 0.5em; }
-        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow-x: auto; margin-bottom: 1em; }
-        code { background: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.9em; }
-        pre code { background: none; padding: 0; }
-        a { color: #0366d6; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        blockquote { border-left: 4px solid #eaecef; padding-left: 16px; margin: 1em 0; color: #6a737d; }
-        table { border-collapse: collapse; width: 100%; margin-bottom: 1em; }
-        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eaecef; }
-        th { background-color: #f6f8fa; font-weight: 600; }
-        img { max-width: 100%; height: auto; margin: 1em 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0 auto;
+            padding: 24px 40px;
+            max-width: 900px;
+            line-height: 1.7;
+            color: #37352f;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #37352f;
+            font-weight: 700;
+            margin-top: 2em;
+            margin-bottom: 0.5em;
+        }
+        h1 { font-size: 2.2em; margin-top: 0; }
+        h2 { font-size: 1.6em; border-bottom: 1px solid #e8e5e0; padding-bottom: 0.3em; }
+        h3 { font-size: 1.3em; }
+        p { margin-bottom: 0.8em; }
+        ul, ol { margin-bottom: 0.8em; padding-left: 1.8em; }
+        li { margin-bottom: 0.3em; }
+        pre {
+            background: #f7f6f3;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1em 0;
+            border: 1px solid #e8e5e0;
+        }
+        code {
+            background: #f7f6f3;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.88em;
+            color: #eb5757;
+        }
+        pre code { background: none; padding: 0; color: inherit; }
+        a { color: #2eaadc; text-decoration: none; border-bottom: 1px solid #2eaadc40; }
+        a:hover { border-bottom-color: #2eaadc; }
+        blockquote {
+            border-left: 3px solid #37352f;
+            padding: 4px 16px;
+            margin: 1em 0;
+            color: #6b6b6b;
+            background: #f7f6f3;
+            border-radius: 0 8px 8px 0;
+        }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border: 1px solid #e8e5e0;
+        }
+        th {
+            background-color: #f7f6f3;
+            font-weight: 600;
+            color: #37352f;
+        }
+        tr:hover td { background-color: #fafaf8; }
+        img { max-width: 100%; height: auto; margin: 1em 0; border-radius: 8px; }
+        hr { border: none; border-top: 1px solid #e8e5e0; margin: 2em 0; }
         ''' + self.markdown_css + '''
     </style>
 </head>

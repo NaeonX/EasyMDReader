@@ -31,4 +31,10 @@ if __name__ == '__main__':
     if pyi_splash and pyi_splash.is_alive():
         pyi_splash.close()
 
+    # Open file passed via command-line argument (e.g. double-click .md in Explorer)
+    if len(sys.argv) > 1:
+        file_path = sys.argv[1]
+        if os.path.isfile(file_path):
+            window.open_file(file_path)
+
     sys.exit(app.exec_())
