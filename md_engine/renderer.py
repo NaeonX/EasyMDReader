@@ -11,7 +11,6 @@ class MarkdownRenderer:
         self.renderer_ready = False
         self.render_cache = {}
         self.toc_entries = []
-        self.code_blocks = {}
         self.ensure_markdown_engine()
 
     def ensure_markdown_engine(self):
@@ -25,95 +24,93 @@ class MarkdownRenderer:
         except Exception as e:
             raise Exception(f'Error loading Markdown engine: {str(e)}')
 
-    def _process_code_blocks(self, html_content):
-        """Add line numbers, language label, and copy button to code blocks."""
-        self.code_blocks = {}
-        block_counter = [0]
+    @staticmethod
+    def _extract_fence_languages(md_text):
+        """Extract language names from fenced code blocks in order."""
+        return re.findall(r'^```(\w+)', md_text, re.MULTILINE)
+
+    def _process_code_blocks(self, html_content, languages):
+        """Add line numbers and language label to code blocks using table layout."""
+        block_idx = [0]
 
         def replace_pre_block(match):
             full_match = match.group(0)
-            block_counter[0] += 1
-            block_id = f'codeblock_{block_counter[0]}'
 
-            # Detect language from codehilite class
+            # Get language from pre-extracted list
             lang = ''
-            class_match = re.search(r'class="codehilite\s*(\w*)"', full_match)
-            if class_match and class_match.group(1):
-                lang = class_match.group(1)
+            if block_idx[0] < len(languages):
+                lang = languages[block_idx[0]]
+            block_idx[0] += 1
 
-            # If no codehilite class, try to detect from <code class="language-xxx">
-            if not lang:
-                lang_match = re.search(r'<code[^>]*class="[^"]*language-(\w+)', full_match)
-                if lang_match:
-                    lang = lang_match.group(1)
-
-            # Extract raw code text for clipboard
+            # Extract raw code text for line counting
             code_match = re.search(r'<code[^>]*>(.*?)</code>', full_match, re.DOTALL)
             if code_match:
                 raw_code = code_match.group(1)
-                # Strip HTML tags to get plain text
                 raw_code = re.sub(r'<[^>]+>', '', raw_code)
                 raw_code = html_module.unescape(raw_code).strip()
             else:
                 raw_code = re.sub(r'<[^>]+>', '', full_match)
                 raw_code = html_module.unescape(raw_code).strip()
 
-            self.code_blocks[block_id] = raw_code
-
             # Build line numbers
             lines = raw_code.split('\n')
             line_count = len(lines)
-            line_nums_html = ''.join(
-                f'<span class="line-num">{i}</span>' for i in range(1, line_count + 1)
-            )
+            line_nums = '<br/>'.join(str(i) for i in range(1, line_count + 1))
 
             lang_display = lang.upper() if lang else 'CODE'
 
-            # Build the enhanced code block
-            header = f'''<div class="code-header">
-                <span class="code-lang">{lang_display}</span>
-                <a href="copy://{block_id}" class="code-copy-btn">复制</a>
-            </div>'''
+            # Table layout for QTextBrowser compatibility
+            return f'''<table cellspacing="0" cellpadding="0" style="border: 1px solid #e8e5e0; border-radius: 8px; margin: 12px 0; width: 100%; border-collapse: collapse; background: #f9f8f6;">
+<tr>
+<td colspan="2" style="padding: 5px 14px; background: #f0efec; border-bottom: 1px solid #e8e5e0; font-size: 12px;">
+<span style="color: #9b9a97; font-weight: 600;">{lang_display}</span>
+</td>
+</tr>
+<tr>
+<td valign="top" style="padding: 10px 8px; text-align: right; color: #b4b2ad; font-family: Consolas, monospace; font-size: 13px; line-height: 1.6; border-right: 1px solid #e8e5e0; background: #f0efec; white-space: nowrap; width: 1%;">{line_nums}</td>
+<td valign="top" style="padding: 10px 14px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.6;">{full_match}</td>
+</tr>
+</table>'''
 
-            # Wrap original pre/code in a container with line numbers
-            code_body = f'''<div class="code-body">
-                <div class="line-numbers">{line_nums_html}</div>
-                <div class="code-content">{full_match}</div>
-            </div>'''
-
-            return f'<div class="code-block-wrapper">{header}{code_body}</div>'
-
-        # Match <pre> blocks (including codehilite divs wrapping pre)
-        # First try codehilite div wrapper
+        # Replace codehilite-wrapped blocks
         result = re.sub(
-            r'<div class="codehilite[^"]*">(\s*<pre>.*?</pre>\s*)</div>',
-            lambda m: replace_pre_block(m),
+            r'<div class="codehilite[^"]*">\s*<pre>.*?</pre>\s*</div>',
+            replace_pre_block,
             html_content,
             flags=re.DOTALL
         )
-        # Then standalone <pre> blocks not already wrapped
+
+        # Replace remaining standalone <pre> blocks (not already inside our table)
+        def replace_if_standalone(m):
+            start = m.start()
+            prefix = result[max(0, start - 200):start]
+            # If we find an unclosed <td before this <pre>, it's already in our table
+            last_td = prefix.rfind('<td')
+            if last_td >= 0 and '</td>' not in prefix[last_td:]:
+                return m.group(0)
+            return replace_pre_block(m)
+
         result = re.sub(
-            r'(?<!<div class="code-content">)<pre>.*?</pre>',
-            lambda m: replace_pre_block(m),
+            r'<pre>.*?</pre>',
+            replace_if_standalone,
             result,
             flags=re.DOTALL
         )
 
         return result
 
-    def get_code_block(self, block_id):
-        """Get code text by block ID for clipboard copy."""
-        return self.code_blocks.get(block_id, '')
-
     def render_markdown(self, text):
         if text in self.render_cache:
             cached = self.render_cache[text]
             self.toc_entries = cached['toc_entries']
-            self.code_blocks = cached['code_blocks']
             return cached['html']
 
         try:
             self.ensure_markdown_engine()
+
+            # Pre-extract languages from fenced code blocks
+            languages = self._extract_fence_languages(text)
+
             renderer = self.markdown_module.Markdown(
                 extensions=['fenced_code', 'codehilite', 'toc', 'tables'],
                 extension_configs={
@@ -138,8 +135,7 @@ class MarkdownRenderer:
 
             collect_toc_entries(getattr(renderer, 'toc_tokens', []))
 
-            # Process code blocks to add line numbers, lang label, copy button
-            html = self._process_code_blocks(html)
+            html = self._process_code_blocks(html, languages)
 
             complete_html = '''<!DOCTYPE html>
 <html>
@@ -154,7 +150,6 @@ class MarkdownRenderer:
             line-height: 1.8;
             color: #37352f;
             font-size: 15px;
-            -webkit-font-smoothing: antialiased;
         }
         h1, h2, h3, h4, h5, h6 {
             color: #37352f;
@@ -169,106 +164,33 @@ class MarkdownRenderer:
         p { margin-bottom: 0.8em; line-height: 1.8; }
         ul, ol { margin-bottom: 0.8em; padding-left: 1.8em; }
         li { margin-bottom: 0.4em; line-height: 1.8; }
-
-        /* Code block wrapper */
-        .code-block-wrapper {
-            border: 1px solid #e8e5e0;
-            border-radius: 8px;
-            margin: 1.2em 0;
-            overflow: hidden;
-            background: #f9f8f6;
-        }
-        .code-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 14px;
-            background: #f0efec;
-            border-bottom: 1px solid #e8e5e0;
-            font-size: 12px;
-        }
-        .code-lang {
-            color: #9b9a97;
-            font-weight: 600;
-            font-family: "Microsoft YaHei", sans-serif;
-            letter-spacing: 0.5px;
-        }
-        .code-copy-btn {
-            color: #2eaadc;
-            text-decoration: none;
-            font-size: 12px;
-            padding: 2px 10px;
-            border-radius: 4px;
-            border: 1px solid #2eaadc60;
-            font-family: "Microsoft YaHei", sans-serif;
-        }
-        .code-body {
-            display: flex;
-            overflow-x: auto;
-        }
-        .line-numbers {
-            padding: 12px 0;
-            text-align: right;
-            user-select: none;
-            border-right: 1px solid #e8e5e0;
-            background: #f0efec;
-            min-width: 40px;
-            flex-shrink: 0;
-        }
-        .line-num {
-            display: block;
-            padding: 0 10px;
-            font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-            color: #b4b2ad;
-        }
-        .code-content {
-            flex: 1;
-            overflow-x: auto;
-            min-width: 0;
-        }
-        .code-content pre {
-            margin: 0;
-            padding: 12px 16px;
-            background: transparent;
-            border: none;
-            border-radius: 0;
-        }
-        .code-content code {
-            font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-            background: none;
-            padding: 0;
-            color: inherit;
-        }
-
-        /* Inline code */
         code {
             background: #f7f6f3;
             padding: 2px 6px;
             border-radius: 4px;
-            font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-family: 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;
             font-size: 0.88em;
             color: #eb5757;
         }
-        pre { background: #f9f8f6; padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 1em 0; border: 1px solid #e8e5e0; }
+        pre {
+            background: #f9f8f6;
+            padding: 10px 14px;
+            border-radius: 0;
+            margin: 0;
+            border: none;
+        }
         pre code { background: none; padding: 0; color: inherit; font-size: 13px; line-height: 1.6; }
-
-        a { color: #2eaadc; text-decoration: none; border-bottom: 1px solid #2eaadc40; }
-        a:hover { border-bottom-color: #2eaadc; }
+        a { color: #2eaadc; text-decoration: none; }
+        a:hover { text-decoration: underline; }
         blockquote {
             border-left: 3px solid #37352f;
             padding: 4px 16px; margin: 1em 0;
             color: #6b6b6b; background: #f7f6f3;
-            border-radius: 0 8px 8px 0;
         }
         table { border-collapse: collapse; width: 100%; margin: 1em 0; }
         th, td { padding: 10px 14px; text-align: left; border: 1px solid #e8e5e0; line-height: 1.7; }
         th { background-color: #f7f6f3; font-weight: 600; color: #37352f; }
-        tr:hover td { background-color: #fafaf8; }
-        img { max-width: 100%; height: auto; margin: 1em 0; border-radius: 8px; }
+        img { max-width: 100%; height: auto; margin: 1em 0; }
         hr { border: none; border-top: 1px solid #e8e5e0; margin: 2em 0; }
         ''' + self.markdown_css + '''
     </style>
@@ -281,7 +203,6 @@ class MarkdownRenderer:
             self.render_cache[text] = {
                 'html': complete_html,
                 'toc_entries': self.toc_entries.copy(),
-                'code_blocks': self.code_blocks.copy(),
             }
 
             return complete_html

@@ -1,8 +1,9 @@
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter,
                              QListWidget, QListWidgetItem, QTextBrowser,
-                             QPushButton, QFrame, QLabel, QApplication)
-from PyQt5.QtCore import Qt, QUrl
+                             QPushButton, QFrame, QLabel)
+from PyQt5.QtCore import Qt
 from ui.edit_mode import SCROLLBAR_STYLE
+
 
 class ReadModeWidget(QWidget):
     def __init__(self, main_window):
@@ -111,8 +112,7 @@ class ReadModeWidget(QWidget):
         preview_container_layout.setContentsMargins(4, 4, 4, 4)
 
         self.preview = QTextBrowser()
-        self.preview.setOpenExternalLinks(False)
-        self.preview.anchorClicked.connect(self._handle_link)
+        self.preview.setOpenExternalLinks(True)
         self.preview.setStyleSheet('''
             QTextBrowser {
                 background-color: #ffffff; border: none;
@@ -132,20 +132,6 @@ class ReadModeWidget(QWidget):
         content_layout.addWidget(self.splitter)
 
         layout.addLayout(content_layout)
-
-    def _handle_link(self, url):
-        """Handle link clicks — copy:// for code copy, external links open in browser."""
-        url_str = url.toString()
-        if url_str.startswith('copy://'):
-            block_id = url_str.replace('copy://', '')
-            renderer = self.main_window.get_markdown_renderer()
-            code_text = renderer.get_code_block(block_id)
-            if code_text:
-                clipboard = QApplication.clipboard()
-                clipboard.setText(code_text)
-        elif url_str.startswith('http://') or url_str.startswith('https://'):
-            import webbrowser
-            webbrowser.open(url_str)
 
     def set_preview_html(self, html):
         self.preview.setHtml(html)
